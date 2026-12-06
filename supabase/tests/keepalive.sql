@@ -12,6 +12,13 @@ select is((select count(*)::int from ops.heartbeat), 1, 'heartbeat has exactly o
 -- The test runner is not necessarily a superuser; borrow SET membership for
 -- this transaction only (rolled back at the end).
 grant keepalive to current_user with inherit false, set true;
+-- pgTAP's own functions must be callable while acting as keepalive.
+do $$
+begin
+  execute format('grant usage on schema %I to keepalive',
+    (select extnamespace::regnamespace::text from pg_extension where extname = 'pgtap'));
+end
+$$;
 set local role keepalive;
 
 select lives_ok(
