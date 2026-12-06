@@ -44,3 +44,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run test:db
+      # Schema built from the migrations, for drift checks against production.
+      - run: npx supabase db dump --local --schema public,ops -f schema-from-migrations.sql
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: schema-from-migrations
+          path: schema-from-migrations.sql
+          retention-days: 30

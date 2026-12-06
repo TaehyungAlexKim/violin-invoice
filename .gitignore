@@ -31,3 +31,9 @@ playwright-report/
 *.njsproj
 *.sln
 *.sw?
+
+# Database dumps and encrypted backups never belong in this public repository
+*.dump
+*.age
+backups/
+schema-from-*.sql
