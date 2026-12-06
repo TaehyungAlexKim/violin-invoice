@@ -6,10 +6,12 @@
    Add `https://<account>.github.io/violin-invoice/` to the allowed Redirect URLs.
    It must match the Pages origin and Vite `BASE_URL` exactly. The password recovery token uses the URL
    fragment, so a HashRouter route must not be placed in the redirect URL.
-4. For a fresh project, apply the complete migration sequence with the Supabase CLI.
-   For the existing production database, review and apply migrations not yet present through
-   `202611230005_lesson_period_and_draft_delete.sql`; `005` also prevents retroactive lessons and
-   permits deletion of draft invoices while retaining finalized immutability.
+4. Apply migrations with the Supabase CLI: `npx supabase db push --remote=<db-url>`. Use the Session
+   pooler connection string with `sslmode=verify-full`, and run `--dry-run` first. Production has
+   recorded its migration history since 2026-12-06, so `db push` applies only new migrations. Never
+   apply schema changes in the SQL Editor (see `runbook.md`, "Database migrations").
+   After `202612060009_keepalive_role.sql`, set the `keepalive` role password on production only
+   (outside this repository) before enabling the keepalive job.
 5. Choose one operator Auth UID as the canonical workspace owner. Enroll the invited administrator now and the teacher later with the same `workspace_owner_id`:
    ```sql
    insert into public.app_operators(user_id,workspace_owner_id) values

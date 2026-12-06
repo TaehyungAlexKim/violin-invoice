@@ -18,7 +18,33 @@ Pages must use Source **GitHub Actions**. Public repository Pages are the cleare
 
 ## Supabase inactivity
 
-Check Supabase warning email and dashboard weekly. Free projects can pause after inactivity or quota conditions. Keep account recovery codes, email recovery, and the backup decryption key separately.
+Free projects pause after about a week of low database activity (the project was paused once, in
+December 2026) or on quota conditions. A paused project can be restored from the dashboard.
+
+Prevention runs on the operator's home server:
+
+- Four times a day, the least-privilege `keepalive` database role (migration
+  `202612060009_keepalive_role.sql`) updates the single row in `ops.heartbeat` and reads the database
+  size. The same run sends one REST request with the publishable key; `401` is the expected answer
+  because `anon` has no table access.
+- `keepalive` cannot read or call anything in `public` or `auth` (`supabase/tests/keepalive.sql`).
+  The `ops` schema is not exposed through the Data API. The role password is set only on production,
+  outside this public repository.
+- A failure raises a push notification, and an uptime monitor flags a missed run. The database size
+  is checked against the 500 MB Free limit.
+
+Still read the Supabase warning emails: they are the last safety net if the home server is down for
+a week. Keep account recovery codes, email recovery, and the backup decryption key separately.
+
+## Database migrations
+
+Since 2026-12-06 the production database has a Supabase CLI migration history
+(`supabase_migrations.schema_migrations`). Change the schema only through a migration in a pull request.
+After merge, apply it with `npx supabase db push --remote=<db-url>`, running `--dry-run` first. Do
+not edit the schema in the SQL Editor, or the history no longer matches the database.
+
+The `supabase` CI job uploads `schema-from-migrations.sql` (schema only). Compare it with a production
+`pg_dump --schema-only -n public` to detect drift.
 
 ## Auth email templates
 
